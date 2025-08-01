@@ -1,0 +1,258 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Task - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    /* Reset and basic */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      color: #222;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #2f3e46;
+      padding: 12px 30px;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .navbar .logo {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .navbar .menu a {
+      color: #ffffff;
+      margin-left: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .navbar .menu a:hover {
+      color: #00b4d8;
+    }
+
+    /* Form container */
+    .form-container {
+      max-width: 620px;
+      margin: 50px auto 80px;
+      background-color: #fff;
+      padding: 35px 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .form-container h2 {
+      text-align: center;
+      color: #0077b6;
+      margin-bottom: 30px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+
+    /* Form groups */
+    .form-group {
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="datetime-local"],
+    .form-group input[type="color"],
+    .form-group textarea,
+    .form-group select,
+    .form-group input[list] {
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group input[type="datetime-local"]:focus,
+    .form-group input[type="color"]:focus,
+    .form-group textarea:focus,
+    .form-group select:focus,
+    .form-group input[list]:focus {
+      border-color: #00b4d8;
+      outline: none;
+    }
+
+    /* Textarea styling */
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    /* Color picker special */
+    .color-picker-group input[type="color"] {
+      cursor: pointer;
+      height: 45px;
+      width: 60px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 17px;
+      text-decoration: none;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+
+    .btn.submit {
+      background-color: #00b4d8;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 180, 216, 0.4);
+    }
+
+    .btn.submit:hover {
+      background-color: #0077b6;
+      box-shadow: 0 7px 20px rgba(0, 119, 182, 0.5);
+    }
+
+    .btn.cancel {
+      background-color: #adb5bd;
+      color: white;
+      box-shadow: 0 5px 15px rgba(173, 181, 189, 0.4);
+      line-height: 1.2;
+    }
+
+    .btn.cancel:hover {
+      background-color: #6c757d;
+      box-shadow: 0 7px 20px rgba(108, 117, 125, 0.5);
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .form-container {
+        margin: 30px 15px 60px;
+        padding: 25px 20px;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn-group .btn {
+        width: 100%;
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">STMS</div>
+    <div class="menu">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'logout' %}">Logout</a>
+    </div>
+  </nav>
+
+  <section class="form-container">
+    <h2>Create a New Task</h2>
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Task Title with suggestions -->
+      <div class="form-group">
+        <label for="task_title">Task Title</label>
+        <input list="task_suggestions" name="task_title" id="task_title" placeholder="e.g. Task 1 or your own..." autocomplete="off" required>
+        <datalist id="task_suggestions">
+          <option value="Task 1">
+          <option value="Task 2">
+          <option value="Task 3">
+        </datalist>
+      </div>
+
+      <!-- Task Description -->
+      <div class="form-group">
+        <label for="task_desc">Task Description</label>
+        <textarea name="task_desc" id="task_desc" rows="4" placeholder="Describe your task here..." required></textarea>
+      </div>
+
+      <!-- Task Category dropdown -->
+      <div class="form-group">
+        <label for="task_category">Task Category</label>
+        <select name="task_category" id="task_category" required>
+          <option value="" disabled selected>Select category</option>
+          <option value="Work">Work</option>
+          <option value="Study">Study</option>
+          <option value="Personal">Personal</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Others">Others</option>
+        </select>
+      </div>
+
+      <!-- Priority selection -->
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select name="priority" id="priority" required>
+          <option value="" disabled selected>Select priority</option>
+          <option value="High">High 🔴</option>
+          <option value="Medium">Medium 🟠</option>
+          <option value="Low">Low 🟢</option>
+        </select>
+      </div>
+
+     
+      <!-- Email Reminder (Optional) -->
+      <div class="form-group">
+        <label for="reminder_time">Email Reminder <small>(Optional)</small></label>
+        <input type="datetime-local" name="reminder_time" id="reminder_time" >
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-group">
+        <button type="submit" class="btn submit">Create Task</button>
+        <a href="{% url 'task_management' %}" class="btn cancel">Cancel</a>
+      </div>
+    </form>
+  </section>
+
+</body>
+</html>

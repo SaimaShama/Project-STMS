@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Task - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+  <!-- ✅ Navigation -->
+  <nav class="navbar">
+    <div class="logo">STMS</div>
+    <div class="menu">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'edit_task_list' %}">Back to Tasks</a>
+      <a href="{% url 'logout' %}">Logout</a>
+    </div>
+  </nav>
+
+  <!-- ✅ Edit Task Form -->
+  <section class="form-section">
+    <h2>Edit Task</h2>
+
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      
+      <!-- Task Title -->
+      <label for="task_title">Title</label>
+      <input type="text" id="task_title" name="task_title" value="{{ task.title }}" required>
+
+      <!-- Task Description -->
+      <label for="task_desc">Description</label>
+      <textarea id="task_desc" name="task_desc" required>{{ task.description }}</textarea>
+
+      <!-- Task Status -->
+      <label for="task_status">Status</label>
+      <select id="task_status" name="task_status" required>
+        <option value="pending" {% if task.status == "pending" %}selected{% endif %}>Pending</option>
+        <option value="completed" {% if task.status == "completed" %}selected{% endif %}>Completed</option>
+      </select>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn">Update</button>
+    </form>
+  </section>
+
+</body>
+</html>

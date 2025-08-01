@@ -1,0 +1,258 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+  <!-- ✅ jsPDF & AutoTable CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f2f4f8;
+    }
+
+    .navbar {
+      background-color: #4f46e5;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .logo img {
+      border-radius: 5px;
+    }
+
+    .menu a {
+      color: white;
+      margin-left: 1rem;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .menu a:hover {
+      text-decoration: underline;
+    }
+
+    .profile-section, .task-section, .download-section {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .profile-section h2,
+    .task-section h3 {
+      border-left: 5px solid #4f46e5;
+      padding-left: 1rem;
+      color: #4f46e5;
+    }
+
+    .profile-box p {
+      font-size: 1.1rem;
+      margin: 0.8rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+      margin-top: 1rem;
+    }
+
+    th {
+      background-color: #4f46e5;
+      color: white;
+      padding: 12px;
+      text-align: left;
+      border-radius: 8px;
+    }
+
+    td {
+      background-color: #f8f9ff;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    td.status-pending {
+      color: #f97316;
+      font-weight: bold;
+    }
+
+    td.status-completed {
+      color: #10b981;
+      font-weight: bold;
+    }
+
+    .download-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #4f46e5;
+      color: white;
+    }
+
+    .download-info p {
+      margin: 5px 0;
+    }
+
+    .download-btn {
+      background: #fbbf24;
+      color: #4f46e5;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .download-btn:hover {
+      background-color: #facc15;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ Navbar -->
+  <nav class="navbar">
+    <div class="logo">
+      <img src="{% static 'images/icons8-project-64 (2).png' %}" height="50" width="50" />
+      STMS
+    </div>
+    <div class="menu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'about' %}">About</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- ✅ Profile Info -->
+  <section class="profile-section">
+    <h2>User Profile</h2>
+    <div class="profile-box">
+      <p><strong>Username:</strong> {{ user.username }}</p>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+     
+    </div>
+  </section>
+
+  <!-- ✅ Task List -->
+  <section class="task-section">
+    <h3>Your Tasks</h3>
+    {% if tasks %}
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          <td>{{ task.title }}</td>
+          <td>{{ task.description }}</td>
+          <td class="status-{{ task.status|lower }}">{{ task.status|title }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No tasks assigned yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- ✅ Download PDF Section -->
+  <section class="download-section">
+    <div class="download-info">
+      <p><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Your Completed Task Report</strong></p>
+    </div>
+    <button class="download-btn" onclick="generatePDF()">Download PDF</button>
+  </section>
+
+  <script>
+    async function generatePDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // ✅ Logo
+      const logo = new Image();
+      logo.src = "{% static 'images/icons8-project-64 (2).png' %}";
+      logo.onload = function () {
+        doc.addImage(logo, 'PNG', 85, 10, 40, 40);
+
+        // ✅ Heading in center
+        doc.setFontSize(18);
+        doc.text("Task Report - STMS", 105, 60, null, null, "center");
+
+        // ✅ User Info
+        doc.setFontSize(12);
+        doc.text(`Name: {{ user.get_full_name|default:user.username }}`, 20, 75);
+        doc.text(`Email: {{ user.email }}`, 20, 83);
+        doc.text("Completed Tasks:", 20, 95);
+
+        // ✅ Completed tasks only
+        const headers = [["Title", "Description", "Status"]];
+        const data = [
+          {% for task in tasks %}
+            {% if task.status == "completed" %}
+              ["{{ task.title|escapejs }}", "{{ task.description|truncatechars:40|escapejs }}", "Completed"],
+            {% endif %}
+          {% endfor %}
+        ];
+
+        if (data.length > 0) {
+          doc.autoTable({
+            startY: 100,
+            head: headers,
+            body: data,
+            theme: 'grid',
+            headStyles: { fillColor: [16, 185, 129] },
+            styles: {
+              fontSize: 10,
+              cellPadding: 3,
+              valign: 'middle'
+            }
+          });
+        } else {
+          doc.setTextColor(255, 99, 71);
+          doc.text("No completed tasks found.", 20, 100);
+        }
+
+        // ✅ Save PDF
+        doc.save("completed_task_report_{{ user.username }}.pdf");
+      };
+    }
+  </script>
+
+</body>
+</html>

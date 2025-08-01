@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Team Collaboration</h2>
+<ul>
+  {% for task in tasks %}
+    <li>
+      {{ task.title }} - {{ task.status }}
+      <a href="{% url 'assign_task' task.id %}">Assign</a> |
+      <a href="{% url 'join_task' task.id %}">Join</a> |
+      <a href="{% url 'edit_task' task.id %}">Edit</a> |
+      <a href="{% url 'delete_task' task.id %}">Delete</a>
+    </li>
+  {% empty %}
+    <li>No collaboration tasks yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

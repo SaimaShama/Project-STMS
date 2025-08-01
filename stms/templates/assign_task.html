@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assign Task - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  
+  <!-- Select2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+  <style>
+    .select2-container--default .select2-selection--multiple {
+      height: auto;
+      min-height: 38px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <img src="{% static 'images/icons8-project-64 (2).png' %}" alt="Logo Icon" height="50" width="50">
+      <i>STMS</i>
+    </div>
+    <div class="menu">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'logout' %}">Logout</a>
+    </div>
+  </nav>
+
+  <section class="form-section">
+    <h2>Assign Members to: {{ task.title }}</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      <label for="assigned_to">Select Members:</label>
+      <select id="assigned_to" name="assigned_to" multiple="multiple" required class="select2" style="width: 100%;">
+        {% for m in members %}
+          <option value="{{ m.id }}" {% if m in task.assigned_to.all %}selected{% endif %}>
+            {{ m.username }}
+          </option>
+        {% endfor %}
+      </select>
+      <p>(You can search and select multiple members)</p>
+      <button type="submit" class="btn">Assign Task</button>
+    </form>
+
+    <a href="{% url 'task_management' %}" class="btn">Cancel</a>
+  </section>
+
+  <!-- Select2 JS -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      $('.select2').select2({
+        placeholder: 'Select members...',
+        allowClear: true
+      });
+    });
+  </script>
+</body>
+</html>

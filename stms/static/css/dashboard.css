@@ -1,0 +1,324 @@
+/* Dashboard Base Styles */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fa;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  transition: all 0.3s ease;
+}
+
+/* Sidebar Styles with Animation */
+.sidebar {
+  width: 240px;
+  background: linear-gradient(135deg, #59d470 0%, #328794 100%);
+  color: white;
+  padding: 2rem 1rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar:hover {
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar .logo {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  transition: transform 0.3s ease;
+}
+
+.sidebar .logo:hover {
+  transform: scale(1.05);
+}
+
+.nav-links {
+  list-style: none;
+  padding: 0;
+}
+
+.nav-links li {
+  margin-bottom: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.nav-links li:hover {
+  transform: translateX(5px);
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.nav-links a i {
+  margin-right: 10px;
+  font-size: 1.1rem;
+  transition: transform 0.3s ease;
+}
+
+.nav-links a:hover {
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.nav-links a:hover i {
+  transform: scale(1.1);
+}
+
+/* Main Content Styles */
+.main-content {
+  flex: 1;
+  padding: 2rem;
+  transition: all 0.3s ease;
+}
+
+.main-content header {
+  margin-bottom: 2rem;
+  animation: fadeInDown 0.5s ease-out;
+}
+
+.main-content header h1 {
+  font-size: 2.2rem;
+  color: #4f46e5;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.main-content header p {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+/* Card Grid Styles */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.card {
+  background: white;
+  padding: 1.8rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.card h3 {
+  font-size: 1.1rem;
+  color: #555;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.card p {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #4f46e5;
+  margin: 0;
+}
+
+/* Task List Styles */
+.task-list {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 2rem 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.6s ease-out;
+}
+
+.task-list h2 {
+  color: #4f46e5;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+}
+
+.task-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.task-list th {
+  text-align: left;
+  padding: 1rem;
+  background: #f8f9fa;
+  color: #555;
+  font-weight: 600;
+}
+
+.task-list td {
+  padding: 1rem;
+  border-bottom: 1px solid #eee;
+  transition: background 0.2s ease;
+}
+
+.task-list tr:hover td {
+  background: #f8f9fa;
+}
+
+.task-list a {
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.task-list a:hover {
+  color: #3730a3;
+  text-decoration: underline;
+}
+
+.task-list button {
+  background: none;
+  border: none;
+  color: #e53935;
+  cursor: pointer;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.task-list button:hover {
+  color: #c62828;
+}
+
+/* Team List Styles */
+.team-list {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 2rem 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.6s ease-out 0.1s;
+  animation-fill-mode: both;
+}
+
+.team-list h2 {
+  color: #4f46e5;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+}
+
+.team-list ul {
+  list-style: none;
+  padding: 0;
+}
+
+.team-list li {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #eee;
+  transition: all 0.2s ease;
+}
+
+.team-list li:hover {
+  background: #f8f9fa;
+  transform: translateX(5px);
+}
+
+/* Chart Section Styles */
+.task-chart {
+  margin: 3rem 0;
+  animation: fadeIn 0.6s ease-out 0.2s;
+  animation-fill-mode: both;
+}
+
+.task-chart h2 {
+  font-size: 1.8rem;
+  color: #4f46e5;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Styles */
+@media screen and (max-width: 768px) {
+  .dashboard-container {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    padding: 1.5rem;
+  }
+  
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .nav-links li {
+    margin-bottom: 0;
+    flex: 1 0 calc(50% - 0.5rem);
+  }
+  
+  .main-content {
+    padding: 1.5rem;
+  }
+  
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .sidebar .logo {
+    font-size: 1.3rem;
+  }
+  
+  .nav-links li {
+    flex: 1 0 100%;
+  }
+  
+  .main-content header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .task-list, .team-list {
+    padding: 1.5rem;
+  }
+}

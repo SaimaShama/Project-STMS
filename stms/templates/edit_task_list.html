@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Tasks - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+      .card.task-card { background-color:rgb(160, 161, 200); color: #fff; }
+    .card.pending-card { background-color:rgb(237, 145, 80); color: #fff; }
+    .card.completed-card { background-color:rgba(136, 240, 205, 1); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <h2 class="logo">STMS</h2>
+      <ul class="nav-links">
+        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li><a href="{% url 'create_task' %}">Create Task</a></li>
+        <li><a href="{% url 'edit_task_list' %}">Edit Task</a></li>
+        <li><a href="{% url 'logout' %}">Logout</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Edit Your Tasks</h1>
+      </header>
+
+      <section class="card-grid">
+        <div class="card task-card">
+          <h3>Total Tasks</h3>
+          <p>{{ total_tasks }}</p>
+        </div>
+        <div class="card pending-card">
+          <h3>Pending</h3>
+          <p>{{ pending_tasks }}</p>
+        </div>
+        <div class="card completed-card">
+          <h3>Completed</h3>
+          <p>{{ completed_tasks }}</p>
+        </div>
+      </section>
+
+      <section class="task-list">
+        <h2>Your Tasks</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td>{{ task.title }}</td>
+              <td>{{ task.description }}</td>
+              <td>{{ task.status|title }}</td>
+              <td>
+                <a href="{% url 'edit_task' task.id %}">Edit</a> |
+                <form action="{% url 'delete_task' task.id %}" method="POST" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No tasks found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

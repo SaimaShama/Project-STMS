@@ -1,0 +1,371 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Task Management System</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* Responsive Navbar */
+.menu-toggle {
+  display: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: white;
+  padding-left: 15px;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .menu {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    background-color: #2f3e46;
+    padding: 10px 0;
+  }
+
+  .menu.show {
+    display: flex;
+  }
+
+  .menu a {
+    padding: 10px 20px;
+    border-top: 1px solid #3a4a4f;
+    color: white;
+  }
+}
+
+/* Hero Section Styles */
+.hero-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 50px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-content {
+  flex: 1;
+  padding-right: 40px;
+}
+
+.hero-image {
+  flex: 1;
+  text-align: right;
+}
+
+.hero-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hero h1 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  color: #2f3e46;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  margin-bottom: 30px;
+  color: #555;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 30px;
+  background-color: #2f3e46;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.btn:hover {
+  background-color: #3a4a4f;
+}
+
+@media (max-width: 768px) {
+  .hero-container {
+    flex-direction: column;
+    text-align: center;
+    padding: 30px 20px;
+  }
+
+  .hero-content {
+    padding-right: 0;
+    margin-bottom: 30px;
+  }
+
+  .hero-image {
+    text-align: center;
+  }
+}
+
+/* ✅ SERVICES SECTION ANIMATION & STYLING */
+
+/* Services Grid Animation */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeSlideUp 1s ease forwards;
+}
+
+@keyframes fadeSlideUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Service Card Base Style */
+.service-card {
+  background-color: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover Effect on Service Card */
+.service-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  background-color: #f0f4f3;
+}
+
+/* Inner Buttons for Task Management */
+.service-card .btn {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: #2f3e46;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.service-card .btn:hover {
+  background-color: #3a4a4f;
+}
+
+/* Icon Style & Animation */
+.service-card i {
+  font-size: 40px;
+  color: #2f3e46;
+  margin-bottom: 20px;
+  transition: transform 0.4s ease;
+}
+
+.service-card:hover i {
+  transform: rotate(-5deg) scale(1.2);
+}
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" style="display: flex; justify-content: space-between; align-items: center; background-color: #2f3e46; padding: 10px 20px;">
+    <div class="logo" style="display: flex; align-items: center;">
+      <img src="{% static 'images/icons8-project-64 (2).png' %}" alt="Logo Icon" height="50" width="50">
+      <i style="color: white; margin-left: 10px;">STMS</i>
+    </div>
+    <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+    <div class="menu" id="navbarMenu" style="display: flex; gap: 20px;">
+      <a href="{% url 'index' %}"><i class="fas fa-home"></i> Home</a>
+      <a href="{% url 'about' %}"><i class="fas fa-info-circle"></i> About</a>
+      <a href="#services"><i class="fas fa-toolbox"></i> Services</a>
+      {% if user.is_authenticated %}
+     
+        <a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <span style="color: white;"><i class="fas fa-user"></i> {{ user.username }}</span>
+      {% else %}
+        <a href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="{% url 'register' %}"><i class="fas fa-user-plus"></i> Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1>Welcome to Smart Task Management System</h1>
+        <p>Manage your tasks smartly, stay organized, and collaborate effectively.</p>
+        <a href="{% url 'login' %}" class="btn">Get Started</a>
+      </div>
+      <div class="hero-image">
+        <img src="{% static 'images/background.jpg' %}" alt="Task Management Dashboard">
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+<!-- Services Section -->
+<section id="services" style="background-color: #f9f9f9; padding: 50px 20px;">
+  <h2 style="text-align: center; font-size: 2rem; margin-bottom: 40px; color: #2f3e46;">Our Services</h2>
+  
+  <div class="services-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto;">
+    
+    <!-- Task Management -->
+    <div class="service-card" style="background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center;">
+      <div style="font-size: 40px; color: #2f3e46; margin-bottom: 20px;">
+        <i class="fas fa-tasks"></i>
+      </div>
+      <h3 style="margin-bottom: 15px; color: #2f3e46;">Task Management</h3>
+      <p style="margin-bottom: 20px; color: #555;">Create, organize, and prioritize your tasks with ease.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <a href="{% url 'create_task' %}" class="btn" style="background-color: #2f3e46; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Add Task</a>
+        <a href="{% url 'edit_task_list' %}" class="btn" style="background-color: #2f3e46; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Edit Task</a>
+        <a href="{% url 'dashboard' %}" class="btn" style="background-color: #2f3e46; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none;">Delete Task</a>
+      </div>
+    </div>
+
+    <!-- Collaboration -->
+    <a href="#" class="service-card" style="text-decoration: none; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; color: inherit;">
+      <div style="font-size: 40px; color: #2f3e46; margin-bottom: 20px;">
+        <i class="fas fa-users"></i>
+      </div>
+      <h3 style="margin-bottom: 15px; color: #2f3e46;">Collaboration</h3>
+      <p style="color: #555;">Work together with your team on shared tasks and projects.</p>
+    </a>
+
+    <!-- Reminders -->
+    <a href="#" class="service-card" style="text-decoration: none; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; color: inherit;">
+      <div style="font-size: 40px; color: #2f3e46; margin-bottom: 20px;">
+        <i class="fas fa-bell"></i>
+      </div>
+      <h3 style="margin-bottom: 15px; color: #2f3e46;">Reminders</h3>
+      <p style="color: #555;">Never miss a deadline with customizable reminders.</p>
+    </a>
+
+    <!-- Progress Tracking -->
+    <a href="{% url 'dashboard' %}" class="service-card" style="text-decoration: none; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; color: inherit;">
+      <div style="font-size: 40px; color: #2f3e46; margin-bottom: 20px;">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <h3 style="margin-bottom: 15px; color: #2f3e46;">Progress Tracking</h3>
+      <p style="color: #555;">Visualize your productivity with detailed progress reports.</p>
+    </a>
+
+    <!-- Calendar View -->
+    <a href="{% url 'calendar_view' %}" class="service-card" style="text-decoration: none; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; color: inherit;">
+      <div style="font-size: 40px; color: #2f3e46; margin-bottom: 20px;">
+        <i class="fas fa-calendar-alt"></i>
+      </div>
+      <h3 style="margin-bottom: 15px; color: #2f3e46;">Calendar View</h3>
+      <p style="color: #555;">See your tasks in a calendar format for better planning.</p>
+    </a>
+
+    <!-- Email Notifications -->
+    <a href="#" class="service-card" style="text-decoration: none; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); text-align: center; color: inherit;">
+      <div style="font-size: 40px; color: #2f3e46; margin-bottom: 20px;">
+        <i class="fas fa-envelope"></i>
+      </div>
+      <h3 style="margin-bottom: 15px; color: #2f3e46;">Email Notifications</h3>
+      <p style="color: #555;">Get email reminders for important tasks and deadlines.</p>
+    </a>
+
+  </div>
+</section>
+
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-about">
+          <div class="logo">
+            <i class="fas fa-tasks"></i>
+            <span>STMS</span>
+          </div>
+          <p>Smart task management solution for individuals and teams.</p>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="{% url 'index' %}">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="{% url 'about' %}">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h3>Features</h3>
+          <ul>
+            <li><a href="{% url 'task_management' %}">Task Management</a></li>
+            <li><a href="#">Collaboration</a></li>
+            <li><a href="#">Reminders</a></li>
+            <li><a href="#">Progress Tracking</a></li>
+            <li><a href="#">Calendar View</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-newsletter">
+          <h3>Newsletter</h3>
+          <p>Subscribe to get updates and new features.</p>
+          <form>
+            <input type="email" placeholder="Your Email" required />
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2025 Smart Task Management System. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ✅ Responsive Navbar Toggle Script -->
+  <script>
+    function toggleMenu() {
+      const menu = document.getElementById("navbarMenu");
+      menu.classList.toggle("show");
+    }
+  </script>
+
+</body>
+</html>

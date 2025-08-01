@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - STMS</title>
+
+  <!-- Dashboard Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <h2 class="logo"><i class="fas fa-clipboard-list"></i> STMS</h2>
+      <ul class="nav-links">
+        <li><a href="{% url 'index' %}"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="{% url 'user_profile' %}"><i class="fas fa-user-circle"></i> My Profile</a></li>
+        <li><a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="{% url 'create_task' %}"><i class="fas fa-plus-circle"></i> Create Task</a></li>
+        <li><a href="{% url 'edit_task_list' %}"><i class="fas fa-edit"></i> Edit Task</a></li>
+        <li><a href="{% url 'task_management' %}"><i class="fas fa-tasks"></i> Task Management</a></li>
+        <li><a href="{% url 'calendar_view' %}"><i class="fas fa-calendar-alt"></i> Calendar</a></li>
+        <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Welcome Back!</h1>
+        <p>Your task summary is below:</p>
+      </header>
+
+      <!-- Task Summary Cards -->
+      <section class="card-grid">
+        <div class="card task-card">
+          <h3>Total Tasks</h3>
+          <p>{{ total_tasks }}</p>
+        </div>
+        <div class="card pending-card">
+          <h3>Pending</h3>
+          <p>{{ pending_tasks }}</p>
+        </div>
+        <div class="card completed-card">
+          <h3>Completed</h3>
+          <p>{{ completed_tasks }}</p>
+        </div>
+      </section>
+
+      <!-- Task Table -->
+      <section class="task-list">
+        <h2>Your Tasks</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr class="{% if forloop.first %}first-task-row{% endif %} {% if task.status == 'pending' %}pending-row{% elif task.status == 'completed' %}completed-row{% endif %}">
+              <td>{{ task.title }}</td>
+              <td>{{ task.description }}</td>
+              <td>{{ task.status|title }}</td>
+              <td>
+                <a href="{% url 'edit_task' task.id %}">Edit</a> |
+                <form action="{% url 'delete_task' task.id %}" method="POST" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No tasks found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Teams Section -->
+      <section class="team-list">
+        <h2>Your Teams</h2>
+        <div class="team-grid">
+          {% for team in teams %}
+            <div class="team-box">{{ team.name }}</div>
+          {% empty %}
+            <div class="team-box">No teams available.</div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Charts Section -->
+      <section class="chart-section">
+        <div class="chart-header">
+          <h2><i class="fas fa-chart-bar"></i> Task Statistics</h2>
+          <p>Visual overview of your task data</p>
+        </div>
+
+        <div class="chart-container">
+          <!-- Monthly Chart -->
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="fas fa-calendar-week"></i>
+              <h3>Monthly Task Creation</h3>
+            </div>
+            <div class="chart-wrapper">
+              {% if monthly_labels and monthly_task_counts %}
+                <canvas id="monthlyTaskChart"></canvas>
+              {% else %}
+                <div class="no-data-message">
+                  <i class="fas fa-chart-line"></i>
+                  <p>No monthly task data available</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Status Chart -->
+          <div class="chart-card">
+            <div class="chart-title">
+              <i class="fas fa-clipboard-check"></i>
+              <h3>Task Status</h3>
+            </div>
+            <div class="chart-wrapper">
+              {% if pending_tasks or completed_tasks %}
+                <canvas id="taskStatusChart"></canvas>
+              {% else %}
+                <div class="no-data-message">
+                  <i class="fas fa-chart-pie"></i>
+                  <p>No task status data available</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Chart Scripts -->
+  {% autoescape off %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const monthlyLabels = {{ monthly_labels|default:'[]'|safe }};
+      const monthlyCounts = {{ monthly_task_counts|default:'[]'|safe }};
+      const pending = {{ pending_tasks|default:0 }};
+      const completed = {{ completed_tasks|default:0 }};
+
+      if (monthlyLabels.length > 0 && document.getElementById('monthlyTaskChart')) {
+        new Chart(document.getElementById('monthlyTaskChart'), {
+          type: 'bar',
+          data: {
+            labels: monthlyLabels,
+            datasets: [{
+              label: 'Tasks Created',
+              data: monthlyCounts,
+              backgroundColor: 'rgba(75, 192, 192, 0.5)',
+              borderColor: 'rgba(75, 192, 192, 1)',
+              borderWidth: 1,
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${ctx.raw}`
+                }
+              },
+              legend: { display: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+              }
+            }
+          }
+        });
+      }
+
+      if (document.getElementById('taskStatusChart')) {
+        new Chart(document.getElementById('taskStatusChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Pending', 'Completed'],
+            datasets: [{
+              data: [pending, completed],
+              backgroundColor: [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)'
+              ],
+              borderColor: [
+                'rgba(255, 99, 132, 1)',
+                'rgba(54, 162, 235, 1)'
+              ],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            cutout: '70%',
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                    const value = context.raw;
+                    const percentage = Math.round((value / total) * 100);
+                    return `${context.label}: ${value} (${percentage}%)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    });
+  </script>
+  {% endautoescape %}
+
+  <!-- Styling -->
+  <style>
+      .card.task-card { background-color:rgb(160, 161, 200); color: #fff; }
+    .card.pending-card { background-color:rgb(237, 145, 80); color: #fff; }
+    .card.completed-card { background-color:rgba(136, 240, 205, 1); color: #fff; }
+    tr.first-task-row { background-color:rgba(230, 219, 139, 1); }
+    tr.pending-row { background-color:rgba(248, 212, 245, 1); }
+    tr.completed-row { background-color: #bdfbbdff; }
+    .team-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+    .team-box {
+      background: linear-gradient(135deg, #f0c94aff, #f4bb2cff);
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      font-weight: 600;
+      color: #333;
+    }
+    .chart-section {
+      margin: 3rem 0;
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .chart-header { text-align: center; margin-bottom: 2rem; }
+    .chart-header h2 { font-size: 1.8rem; color: #4f46e5; }
+    .chart-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+    }
+    .chart-card {
+      flex: 1;
+      min-width: 300px;
+      max-width: 600px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease;
+    }
+    .chart-card:hover { transform: translateY(-5px); }
+    .chart-title {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      color: #555;
+    }
+    .chart-title i {
+      font-size: 1.5rem;
+      color: #4f46e5;
+      margin-right: 12px;
+    }
+    .chart-wrapper { position: relative; height: 300px; width: 100%; }
+    .no-data-message {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      text-align: center;
+      height: 100%;
+    }
+    .no-data-message i { font-size: 3rem; color: #ccc; margin-bottom: 1rem; }
+    @media (max-width: 768px) {
+      .chart-section { padding: 1.5rem; }
+      .chart-card { min-width: 100%; }
+    }
+  </style>
+</body>
+</html>

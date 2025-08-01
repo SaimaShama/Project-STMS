@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/register.css' %}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">STMS</div>
+    <div class="menu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'login' %}">Login</a>
+    </div>
+  </nav>
+
+  <section class="form-section">
+    <h2>Register</h2>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="{% url 'register' %}">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="Name" pattern="^[A-Za-z][A-Za-z\s]*$" title="Name must start with a letter" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="password" name="password1" placeholder="Password" required>
+      <input type="password" name="password2" placeholder="Confirm Password" required>
+      <button type="submit" class="btn">Register</button>
+    </form>
+    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+  </section>
+
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Management - STMS</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    h1 {
+      text-align: center;
+      margin-top: 20px;
+      color: #333;
+    }
+
+    .task-link {
+  color: #2f3e46;
+  text-decoration: underline;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.task-link:hover {
+  color: #3a4a4f;
+  text-decoration: underline;
+}
+
+.task-link.delete {
+  color: #b40000;
+}
+
+.task-link.delete:hover {
+  color: #e60000;
+}
+.task-link.edit {
+  color: #007acc;
+}
+
+.task-link.edit:hover {
+  color: #005b99;
+}
+
+.task-link.assign {
+  color: #2e8b57;
+}
+
+.task-link.assign:hover {
+  color: #206140;
+}
+
+.task-link.assign-team {
+  color: #aa8800;
+}
+
+.task-link.assign-team:hover {
+  color: #886600;
+}
+
+.task-link:nth-child(1) { color: #0066cc; } 
+.task-link:nth-child(2) { color: #008000; } 
+.task-link:nth-child(3) { color: #aa8800; } 
+
+</style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <img src="{% static 'images/icons8-project-64 (2).png' %}" alt="Logo Icon" height="50" width="50">
+      <i>STMS</i>
+    </div>
+    <div class="menu">
+      <a href="{% url 'index' %}">Home</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'about' %}">About</a>
+    </div>
+  </nav>
+
+  <section class="content">
+  
+    <h1>📋 All Tasks Overview</h1>
+  
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+      <thead>
+        <tr style="background-color: #f0f0f0;">
+          <th style="padding: 10px; border: 1px solid #ccc;">Title</th>
+          <th style="padding: 10px; border: 1px solid #ccc;">Description</th>
+          <th style="padding: 10px; border: 1px solid #ccc;">Team</th>
+          <th style="padding: 10px; border: 1px solid #ccc;">Assigned To</th>
+          <th style="padding: 10px; border: 1px solid #ccc;">Collaboration</th>
+          <th style="padding: 10px; border: 1px solid #ccc;">Status</th>
+          <th style="padding: 10px; border: 1px solid #ccc;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          <td style="padding: 8px; border: 1px solid #ccc;">{{ task.title }}</td>
+          <td style="padding: 8px; border: 1px solid #ccc;">{{ task.description }}</td>
+          <td style="padding: 8px; border: 1px solid #ccc;">
+            {% if task.team %}{{ task.team.name }}{% else %}—{% endif %}
+          </td>
+          <td style="padding: 8px; border: 1px solid #ccc;">
+            {% if task.assigned_to.all.count > 0 %}
+              {% for u in task.assigned_to.all %}
+                {{ u.username }}{% if not forloop.last %}, {% endif %}
+              {% endfor %}
+            {% else %}
+              None
+            {% endif %}
+          </td>
+          <td style="padding: 8px; border: 1px solid #ccc;">
+            {% if task.assigned_to.all.count > 1 %}
+              ✅ Yes
+            {% else %}
+              ⏳ No
+            {% endif %}
+          </td>
+          <td style="padding: 8px; border: 1px solid #ccc;">
+            {% if task.status == 'completed' %}
+              ✅ Completed
+            {% else %}
+              ⏳ Pending
+            {% endif %}
+          </td>
+          <td style="padding: 8px; border: 1px solid #ccc;">
+            <a href="{% url 'edit_task' task.id %}" class="task-link">Edit</a> |
+<a href="{% url 'assign_task' task.id %}" class="task-link">Assign</a> |
+<a href="{% url 'assign_team_to_task' task.id %}" class="task-link">Assign Team</a> |
+<a href="{% url 'delete_task' task.id %}" class="task-link delete">Delete</a>
+
+            {% comment %} <a href="{% url 'edit_task' task.id %}" class="task-link">Edit</a> |
+            <a href="{% url 'assign_task' task.id %}" class="task-link">Assign</a> |
+            <a href="{% url 'assign_team_to_task' task.id %}" class="task-link">Assign Team</a> |
+            <a href="{% url 'delete_task' task.id %}" class="task-link delete">Delete</a> {% endcomment %}
+          </td>
+        </tr>
+        
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 10px;">No tasks found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="margin-top: 20px; text-align: center;">
+      <a href="{% url 'dashboard' %}" class="btn">⬅️ Back to Dashboard</a>
+    </div>
+  </section>
+</body>
+</html>
